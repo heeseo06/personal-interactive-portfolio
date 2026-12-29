@@ -1,0 +1,56 @@
+export type Entry = {
+  id: string;
+  type: 'Project' | 'Experience' | 'Education' | 'Skills' | 'Interests' | 'About' | 'Contact';
+  title: string;
+  description: string;
+  details?: string[];
+  tags?: string[];
+  aliases?: string[];
+  links?: { label: string; href: string }[];
+};
+
+// Add an entry here and it appears on the site and in search.
+export const entries: Entry[] = [
+  { id: 'about', type: 'About', title: 'Heeseo Kim',
+    description: 'Computer Science Student | AI & Software Engineering',
+    details: ['TODO: personal introduction'], aliases: ['introduction', 'bio'] },
+  { id: 'drone-search', type: 'Project', title: 'Human-Guided Autonomous Drone Search System',
+    description: '3D search-and-rescue drone simulator built in a seven-person Scrum team (Software Engineering I, Fall 2026).',
+    details: [
+      'Supports autonomous search, probability-based planning, replanning and operator guidance.',
+      'My work: a real-time mission status layer shared by the 3D simulation and operator dashboard.',
+      'My work: automated tests verifying status updates within 300 ms under delayed, dropped and out-of-order updates.',
+    ],
+    tags: ['Python', 'PyBullet', 'Tkinter', 'OpenStreetMap'], aliases: ['drone', 'simulation', 'autonomous'] },
+  { id: 'vr-development', type: 'Project', title: 'Virtual Reality Application Development',
+    description: 'Saturday Academy ASE internship, Summer 2024, mentored by Dr. Ehsan Aryafar at Portland State University.',
+    details: ['Conducted independent research, wrote weekly progress reports and VR development documentation.'],
+    tags: ['Unity', 'C#'], aliases: ['VR'] },
+  { id: 'learning-assistant', type: 'Experience', title: 'Undergraduate Learning Assistant',
+    description: 'Oregon State University, Fall 2026',
+    details: ['Mentored over 50 students in ENGR 110H and led two studio sessions.',
+      'Collaborated with instructors and TAs, gave feedback and supported term project teams.'],
+    aliases: ['work', 'leadership', 'mentoring', 'employment'] },
+  { id: 'ase-intern', type: 'Experience', title: 'ASE Research Intern',
+    description: 'Saturday Academy / Portland State University, June to August 2024',
+    details: ['VR application development, independent research and technical documentation under faculty mentorship.'],
+    tags: ['Unity', 'C#'], aliases: ['internship', 'research', 'work'] },
+  { id: 'education', type: 'Education', title: 'Oregon State University',
+    description: 'Honors B.S. in Computer Science, Applied option, AI focus. September 2025 to June 2029 (expected). GPA 3.98/4.0.',
+    details: ['Coursework (TODO: mark completed, in progress or planned): Software Engineering I and II, Data Structures, Computer Architecture and Assembly, Web Development, Statistics for Engineers, Analysis of Algorithms, Systems Programming'],
+    aliases: ['university', 'degree', 'GPA', 'coursework', 'AI', 'artificial intelligence'] },
+  { id: 'skills', type: 'Skills', title: 'Technical Skills', description: 'Languages, web and tools',
+    details: ['Web: HTML, CSS, Node.js, Express.js, Handlebars', 'AI-assisted development and large language model tools'],
+    tags: ['Python', 'JavaScript', 'TypeScript', 'C++', 'C#', 'R', 'HTML', 'CSS', 'Node.js', 'Express.js', 'Handlebars', 'Git', 'GitHub', 'Unity', 'PyBullet', 'Tkinter'] },
+  { id: 'interests', type: 'Interests', title: 'Research and Professional Interests',
+    description: 'Areas of interest, not claimed expertise.',
+    tags: ['Artificial intelligence', 'Software engineering', 'Autonomous systems', 'Intelligent simulation', 'Human-in-the-loop', 'Agentic AI'],
+    aliases: ['AI'] },
+  { id: 'contact', type: 'Contact', title: 'Contact and Links',
+    description: 'Open to internships, undergraduate research and collaborations.',
+    links: [
+      { label: 'Email', href: 'mailto:heeseo.kim.cs@gmail.com' },
+      { label: 'GitHub', href: 'https://github.com/heeseoKOSU' },
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/heeseo-kim-06k09o2006r' },
+    ], aliases: ['email', 'github', 'linkedin', 'resume', 'CV'] },
+];

@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { entries } from '../data/portfolio';
+---
+<Base title="Heeseo Kim | Portfolio">
+  <h1>Heeseo Kim</h1>
+  <p>Computer Science Student | AI &amp; Software Engineering</p>
+  <label for="q">Search my portfolio</label>
+  <input id="q" type="search" autocomplete="off" />
+  <p>Try: {['Python', 'AI', 'Drone', 'Experience', 'Contact'].map(k => <button type="button" data-k={k}>{k}</button>)}</p>
+  <p id="status" role="status"></p>
+  {entries.map(e => (
+    <article id={e.id}>
+      <p>{e.type}</p>
+      <h2>{e.type === 'Project' ? <a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/projects/${e.id}/`}>{e.title}</a> : e.title}</h2>
+      <p>{e.description}</p>
+      <ul>{e.details?.map(d => <li>{d}</li>)}</ul>
+      {e.tags && <p>{e.tags.join(', ')}</p>}
+      {e.links?.map(l => <p><a href={l.href}>{l.label}</a></p>)}
+    </article>
+  ))}
+  <p id="resume">Resume: TODO (add public/resume.pdf and link it)</p>
+</Base>
+<script>
+  import { entries } from '../data/portfolio';
+  import { createSearch } from '../lib/search';
+  const search = createSearch(entries);
+  const input = document.querySelector<HTMLInputElement>('#q')!;
+  const status = document.querySelector('#status')!;
+  function update() {
+    const found = search(input.value);
+    document.querySelectorAll('article').forEach(a => (a.hidden = true));
+    for (const e of found) {
+      const el = document.getElementById(e.id)!;
+      el.hidden = false;
+      el.parentElement!.insertBefore(el, document.querySelector('#resume'));
+    }
+    status.textContent = found.length ? `${found.length} results` : 'No results. Try Python, AI or Contact.';
+  }
+  input.addEventListener('input', update);
+  document.querySelectorAll<HTMLButtonElement>('[data-k]').forEach(b =>
+    b.addEventListener('click', () => { input.value = b.dataset.k!; update(); }));
+  update();
+</script>
