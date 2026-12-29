@@ -50,7 +50,7 @@ export const entries: Entry[] = [
     description: 'Open to internships, undergraduate research and collaborations.',
     links: [
       { label: 'Email', href: 'mailto:heeseo.kim.cs@gmail.com' },
-      { label: 'GitHub', href: 'https://github.com/heeseoKOSU' },
+      { label: 'GitHub', href: 'https://github.com/heeseo06' },
       { label: 'LinkedIn', href: 'https://www.linkedin.com/in/heeseo-kim-06k09o2006r' },
     ], aliases: ['email', 'github', 'linkedin', 'resume', 'CV'] },
 ];
