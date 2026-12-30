@@ -7,7 +7,7 @@ export function getStaticPaths() {
 const { e } = Astro.props as { e: Entry };
 ---
 <Base title={e.title}>
-  <p><a href={import.meta.env.BASE_URL}>Back to search</a></p>
+  <p><a id="back" href={import.meta.env.BASE_URL}>Back to search</a></p>
   <h1>{e.title}</h1>
   <p>{e.description}</p>
   <ul>{e.details?.map(d => <li>{d}</li>)}</ul>
@@ -21,3 +21,13 @@ const { e } = Astro.props as { e: Entry };
   {e.links?.map(l => <p><a href={l.href}>{l.label}</a></p>)}
     <p>TODO: screenshots</p>
 </Base>
+
+<script>
+  // Return to the last search instead of the start screen.
+  try {
+    const last = sessionStorage.getItem('lastSearch');
+    if (last) document.querySelector<HTMLAnchorElement>('#back')!.href += last;
+  } catch {
+    // Storage is blocked, so the link goes to the start screen.
+  }
+</script>
