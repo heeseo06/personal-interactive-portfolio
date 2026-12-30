@@ -5,8 +5,8 @@ import type { Entry } from '../data/portfolio';
 const tokenize = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}+#]+(\.[\p{L}\p{N}]+)*/gu) ?? [];
 
 export function createSearch(entries: Entry[]) {
-  const index = new MiniSearch({ fields: ['title', 'type', 'description', 'details', 'tags', 'aliases'], tokenize });
-  index.addAll(entries.map(e => ({ ...e, details: e.details?.join(' '), tags: e.tags?.join(' '), aliases: e.aliases?.join(' ') })));
+  const index = new MiniSearch({ fields: ['title', 'type', 'description', 'details', 'tags', 'aliases', 'caseStudy'], tokenize });
+  index.addAll(entries.map(e => ({ ...e, details: e.details?.join(' '), tags: e.tags?.join(' '), aliases: e.aliases?.join(' '), caseStudy: e.caseStudy?.flatMap(s => s.paragraphs).join(' ') })));
 
   return (query: string): Entry[] => {
     if (!query.trim()) return entries;

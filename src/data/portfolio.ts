@@ -6,6 +6,7 @@ export type Entry = {
   details?: string[];
   tags?: string[];
   aliases?: string[];
+  caseStudy?: { heading: string; paragraphs: string[] }[];
   links?: { label: string; href: string }[];
 };
 
@@ -26,7 +27,30 @@ export const entries: Entry[] = [
       'My work: a real-time mission status layer shared by the 3D simulation and operator dashboard.',
       'My work: automated tests verifying status updates within 300 ms under delayed, dropped and out-of-order updates.',
     ],
-    tags: ['Python', 'PyBullet', 'Tkinter', 'OpenStreetMap'], aliases: ['drone', 'simulation', 'autonomous'] },
+    tags: ['Python', 'PyBullet', 'Tkinter', 'OpenStreetMap'], aliases: ['drone', 'simulation', 'autonomous'], 
+    caseStudy: [
+      { heading: 'Problem', paragraphs: [
+        "In our scenario, a hiker is missing in a forest and a search-and-rescue operator needs to locate them quickly, starting from their last known position.",
+        "Our goal was a human-in-the-loop drone system: the drone handles navigation, obstacle avoidance and search decisions, while the operator monitors the mission and adds new information, such as a possible sighting.",
+      ] },
+      { heading: 'My contributions', paragraphs: [
+        "I developed a real-time mission status interface across the 3D simulation and Tkinter dashboard. It shows drone position, mission state, navigation targets, search plans and potential sightings, and confirms operator commands.",
+      ] },
+      { heading: 'Implementation', paragraphs: [
+        "Our seven-person Scrum team built the simulator with Python and PyBullet, using OpenStreetMap data to model real-world environments.",
+        "TODO: how status data flows from the simulation to the 3D view and dashboard.",
+      ] },
+      { heading: 'Challenges', paragraphs: [
+        "TODO: one specific problem, its cause and how I solved it.",
+      ] },
+      { heading: 'Results', paragraphs: [
+        "My automated tests used a simulated clock to verify that the display met a 300 ms update target under delayed, dropped and out-of-order updates, without reverting to stale data.",
+        "TODO: what worked end to end, and any limitations.",
+      ] },
+      { heading: 'Lessons learned', paragraphs: [
+        "TODO: what I learned or would do differently.",
+      ] },
+    ],},
   { id: 'vr-development', type: 'Project', title: 'Virtual Reality Application Development',
     description: 'Saturday Academy ASE internship, Summer 2024, mentored by Dr. Ehsan Aryafar at Portland State University.',
     details: ['Conducted independent research, wrote weekly progress reports and VR development documentation.'],

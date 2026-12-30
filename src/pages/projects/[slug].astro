@@ -12,5 +12,11 @@ const { e } = Astro.props as { e: Entry };
   <p>{e.description}</p>
   <ul>{e.details?.map(d => <li>{d}</li>)}</ul>
   <p>{e.tags?.join(', ')}</p>
-  <p>TODO: challenges, results, lessons learned, screenshots, repository link</p>
+    {e.caseStudy?.map(s => (
+    <section>
+      <h2>{s.heading}</h2>
+      {s.paragraphs.map(p => <p>{p}</p>)}
+    </section>
+  ))}
+  <p>TODO: screenshots, repository link</p>
 </Base>
