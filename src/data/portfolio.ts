@@ -77,7 +77,7 @@ export const entries: Entry[] = [
     ], links: [{ label: 'Watch project video', href: 'https://youtu.be/h1DNtanzxpA?t=6283' }]
   },
    { id: 'learning-assistant', type: 'Experience', title: 'Undergraduate Learning Assistant',
-    description: 'Oregon State University, Fall 2026',
+    description: 'Oregon State University, September 2026 to present',
     details: ['Led two ENGR 110H studio sections serving approximately 50 first-year engineering students.',
       'Collaborated with faculty and TAs, gave presentation feedback and supported term project teams.',
       'Four student teams from my studio sections were invited to present at the Engineering Expo.'],
