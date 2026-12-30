@@ -1,71 +1,117 @@
 ---
-import { rows } from '../lib/keyboard';
+import { pressKey, rows } from '../lib/keyboard';
 // The id of the text box this keyboard types into. It must be inside a form.
 const { target } = Astro.props;
 ---
-<div class="keyboard" role="group" aria-label="On-screen keyboard" data-target={target}>
+<div class="keyboard" role="group" aria-label="On-screen keyboard. Use the arrow keys to move between keys." data-target={target}>
   {rows.map(row => (
     <div class="row">
-      {row.map(key => (
-        <button type="button" data-key={key} aria-pressed={key === 'Shift' ? 'false' : undefined}>{key}</button>
-      ))}
+      {row.map(key => {
+        // Keys that only light up are skipped by keyboard and screen reader users.
+        const works = /^(Shift|CapsLock|Enter)/.test(key.code) || pressKey(key, '', 0, 0) !== undefined;
+        return (
+          <button type="button" data-code={key.code} style={`flex-grow: ${key.width}`}
+            tabindex="-1" aria-label={key.name} aria-hidden={works ? undefined : 'true'}
+            aria-pressed={/^(Shift|CapsLock)/.test(key.code) ? 'false' : undefined}>{key.label}</button>
+        );
+      })}
     </div>
   ))}
 </div>
 
 <style>
   /* Layout only. The visual design comes later. */
-  .keyboard { display: grid; gap: 0.4rem; max-width: 42rem; margin: 1rem 0; }
-  .row { display: flex; gap: 0.4rem; }
-  button { flex: 1; min-height: 3rem; }
-  button[data-key='Backspace'], button[data-key='Enter'], button[data-key='Shift'] { flex: 2; }
+  .keyboard { display: grid; gap: 0.3rem; max-width: 52rem; margin: 1rem 0; }
+  .row { display: flex; gap: 0.3rem; }
+  button { flex-basis: 0; min-width: 0; min-height: 2.75rem; padding: 0; font-size: 0.75rem; line-height: 1.2; white-space: pre-line; }
   button[aria-pressed='true'], button:active, button.pressed { background: #5d9ac5; }
   /* Phones use their own keyboard until the compact version is built. */
-  @media (max-width: 600px) { .keyboard { display: none; } }
+  /* A narrow window on a computer scrolls sideways instead of losing keys. */
+  .keyboard { overflow-x: auto; }
+  .row { min-width: 40rem; }
+  @media (max-width: 700px) and (pointer: coarse) { .keyboard { display: none; } }
 </style>
 
 <script>
-  import { screenKey, typeKey } from '../lib/keyboard';
+  import { pressKey, rows } from '../lib/keyboard';
+
+  const keys = new Map(rows.flat().map(k => [k.code, k]));
 
   document.querySelectorAll<HTMLElement>('.keyboard').forEach(keyboard => {
     const input = document.getElementById(keyboard.dataset.target!) as HTMLInputElement;
-    const shiftKey = keyboard.querySelector<HTMLButtonElement>('[data-key="Shift"]')!;
+    const buttons = [...keyboard.querySelectorAll<HTMLButtonElement>('button')];
+    const usable = buttons.filter(b => !b.hasAttribute('aria-hidden'));
     let shift = false;
+    let caps = false;
 
-    // Shift applies to the next letter only.
-    function setShift(on: boolean) {
-      shift = on;
-      shiftKey.setAttribute('aria-pressed', String(on));
-      keyboard.querySelectorAll<HTMLButtonElement>('button').forEach(b => {
-        const key = b.dataset.key!;
-        if (/^[a-z]$/.test(key)) b.textContent = on ? key.toUpperCase() : key;
+    function showModifiers() {
+      for (const button of buttons) {
+        const key = keys.get(button.dataset.code!)!;
+        if (key.code.startsWith('Shift')) button.setAttribute('aria-pressed', String(shift));
+        if (key.code === 'CapsLock') button.setAttribute('aria-pressed', String(caps));
+        if (key.code.startsWith('Key')) button.textContent = shift !== caps ? key.shifted! : key.char!;
+      }
+    }
+
+    function press(code: string) {
+      if (code.startsWith('Shift')) { shift = !shift; return showModifiers(); }
+      if (code === 'CapsLock') { caps = !caps; return showModifiers(); }
+      if (code === 'Enter') return input.form!.requestSubmit();
+
+      const result = pressKey(
+        keys.get(code)!,
+        input.value,
+        input.selectionStart ?? input.value.length,
+        input.selectionEnd ?? input.value.length,
+        shift,
+        caps,
+      );
+      if (!result) return;
+      const changed = result.value !== input.value;
+      input.value = result.value;
+      input.setSelectionRange(result.caret, result.caret);
+      if (changed) input.dispatchEvent(new Event('input', { bubbles: true }));
+      // Shift applies to the next character only.
+      if (shift && keys.get(code)!.char !== undefined) { shift = false; showModifiers(); }
+    }
+
+    // The whole keyboard is one Tab stop, and the arrow keys move inside it.
+    let current = usable[0];
+    current.tabIndex = 0;
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => press(button.dataset.code!));
+      button.addEventListener('focus', () => {
+        if (!usable.includes(button)) return;
+        current.tabIndex = -1;
+        current = button;
+        current.tabIndex = 0;
       });
     }
 
     // Keeps the cursor in the text box when a key is clicked with the mouse.
     keyboard.addEventListener('mousedown', event => event.preventDefault());
 
-    keyboard.addEventListener('click', event => {
-      const button = (event.target as HTMLElement).closest('button');
-      if (!button) return;
-      const key = button.dataset.key!;
-      if (key === 'Shift') return setShift(!shift);
-      if (key === 'Enter') return input.form!.requestSubmit();
-
-      const typed = typeKey(
-        input.value,
-        input.selectionStart ?? input.value.length,
-        input.selectionEnd ?? input.value.length,
-        shift && /^[a-z]$/.test(key) ? key.toUpperCase() : key,
-      );
-      input.value = typed.value;
-      input.setSelectionRange(typed.caret, typed.caret);
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-      if (/^[a-z]$/.test(key)) setShift(false);
+    keyboard.addEventListener('keydown', event => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const grid = [...keyboard.querySelectorAll('.row')].map(row => usable.filter(b => b.parentElement === row));
+      let y = grid.findIndex(row => row.includes(current));
+      let x = grid[y].indexOf(current);
+      if (event.key === 'ArrowLeft') x--;
+      else if (event.key === 'ArrowRight') x++;
+      else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        // Move to the key closest above or below.
+        y += event.key === 'ArrowUp' ? -1 : 1;
+        const middle = (b: Element) => b.getBoundingClientRect().x + b.getBoundingClientRect().width / 2;
+        const distances = (grid[y] ?? []).map(b => Math.abs(middle(b) - middle(current)));
+        x = distances.indexOf(Math.min(...distances));
+      } else return;
+      event.preventDefault();
+      grid[y]?.[x]?.focus();
     });
 
-    // Physical keys that are held down, so each one releases the key it lit.
-    const held = new Map<string, Element>();
+    // Physical keys that are held down.
+    const held = new Set<Element>();
 
     function releaseAll() {
       held.forEach(button => button.classList.remove('pressed'));
@@ -80,19 +126,19 @@ const { target } = Astro.props;
       const typing = event.key === 'Backspace' || (event.key.length === 1 && event.key !== ' ');
       if (!shortcut && !inField && typing) input.focus();
 
-      const name = screenKey(event.key);
-      const button = name && keyboard.querySelector(`[data-key="${name}"]`);
+      const button = buttons.find(b => b.dataset.code === event.code);
       if (!button) return;
-      held.get(event.code)?.classList.remove('pressed');
       button.classList.add('pressed');
-      held.set(event.code, button);
+      held.add(button);
     });
 
     document.addEventListener('keyup', event => {
       // Macs send no keyup for keys released while Command is held.
-      if (event.key === 'Meta') return releaseAll();
-      held.get(event.code)?.classList.remove('pressed');
-      held.delete(event.code);
+      if (event.code.startsWith('Meta')) return releaseAll();
+      const button = buttons.find(b => b.dataset.code === event.code);
+      button?.classList.remove('pressed');
+      // Windows sends only a keyup for Print Screen.
+      if (button) held.delete(button);
     });
     // A key released outside the window sends no keyup.
     window.addEventListener('blur', releaseAll);
