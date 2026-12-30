@@ -89,8 +89,8 @@ export const entries: Entry[] = [
   { id: 'education', type: 'Education', title: 'Oregon State University',
   description: 'Honors B.S. in Computer Science, Applied option, AI focus. September 2025 to June 2029 (expected). GPA 3.98/4.0.',
   details: [
-    'Relevant coursework: Data Structures, Software Engineering I, Discrete Mathematics, Computer Architecture and Assembly Language, Web Development',
-    'Upcoming (Winter 2027): Analysis of Algorithms, Software Engineering II, Introduction to Systems Programming'],
+    'Completed coursework: Data Structures, Software Engineering I, Discrete Mathematics, Computer Architecture and Assembly Language, Web Development, Introduction to Statistics for Engineers',
+    'Upcoming (Winter 2027): Analysis of Algorithms, Software Engineering II, Introduction to Systems Programming, Introduction to Databases'],
   aliases: ['university', 'degree', 'GPA', 'coursework', 'AI', 'artificial intelligence'] },
   { id: 'skills', type: 'Skills', title: 'Technical Skills', description: 'Languages, web and tools',
     details: ['Web: HTML, CSS, Node.js, Express.js, Handlebars', 'AI-assisted development and large language model tools'],
