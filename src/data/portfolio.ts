@@ -28,6 +28,7 @@ export const entries: Entry[] = [
       'My work: automated tests verifying status updates within 300 ms under delayed, dropped and out-of-order updates.',
     ],
     tags: ['Python', 'PyBullet', 'Tkinter', 'OpenStreetMap'], aliases: ['drone', 'simulation', 'autonomous'], 
+    links: [{ label: 'GitHub repository', href: 'https://github.com/CS361-2026-Fall-Term/SM2DH2C' }],
     caseStudy: [
       { heading: 'Problem', paragraphs: [
         "In our scenario, a hiker is missing in a forest and a search-and-rescue operator needs to locate them quickly, starting from their last known position.",

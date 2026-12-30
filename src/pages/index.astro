@@ -19,7 +19,7 @@ import { entries } from '../data/portfolio';
       {e.links?.map(l => <p><a href={l.href}>{l.label}</a></p>)}
     </article>
   ))}
-  <p id="resume">Resume: TODO (add public/resume.pdf and link it)</p>
+    <p id="resume"><a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/resume.pdf`}>View my resume (PDF)</a></p>
 </Base>
 <script>
   import { entries } from '../data/portfolio';
