@@ -9,3 +9,17 @@ test('matches aliases, typos and symbols', () => {
   expect(ids('AI')).toContain('interests');
   expect(ids('zzzz')).toEqual([]);
 });
+
+test('matches two-letter beginnings', () => {
+  expect(ids('py')).toContain('drone-search');
+});
+
+test('does not treat "Resume" as a typo for another word', () => {
+  expect(ids('Resume')).toEqual(['contact']);
+});
+
+test('lists projects first for "project" and "projects"', () => {
+  for (const q of ['project', 'projects']) {
+    expect(ids(q).slice(0, 2)).toEqual(['drone-search', 'vr-development']);
+  }
+});
