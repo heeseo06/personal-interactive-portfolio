@@ -1,44 +1,117 @@
 ---
 import Base from '../layouts/Base.astro';
 import { entries } from '../data/portfolio';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <Base title="Heeseo Kim | Portfolio">
   <h1>Heeseo Kim</h1>
   <p>Computer Science Student | AI &amp; Software Engineering</p>
-  <label for="q">Search my portfolio</label>
-  <input id="q" type="search" autocomplete="off" />
-  <p>Try: {['Python', 'AI', 'Drone', 'Experience', 'Contact'].map(k => <button type="button" data-k={k}>{k}</button>)}</p>
+  <p><a href={`${base}/resume.pdf`}><strong>View my resume (PDF)</strong></a></p>
+
+  <form id="search" role="search">
+    <label for="q">Search my portfolio</label>
+    <input id="q" type="search" autocomplete="off" />
+    <button type="submit">Search</button>
+    <button type="button" id="clear">Clear</button>
+    <button type="button" id="all">Browse all</button>
+  </form>
+  <p id="empty" role="status"></p>
+  <div id="suggestions" aria-label="Suggested keywords"></div>
   <p id="status" role="status"></p>
-  {entries.map(e => (
-    <article id={e.id}>
-      <p>{e.type}</p>
-      <h2>{e.type === 'Project' ? <a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/projects/${e.id}/`}>{e.title}</a> : e.title}</h2>
-      <p>{e.description}</p>
-      <ul>{e.details?.map(d => <li>{d}</li>)}</ul>
-      {e.tags && <p>{e.tags.join(', ')}</p>}
-      {e.links?.map(l => <p><a href={l.href}>{l.label}</a></p>)}
-    </article>
-  ))}
-    <p id="resume"><a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/resume.pdf`}>View my resume (PDF)</a></p>
+
+  <section id="results" aria-label="Results" hidden>
+    {entries.map(e => (
+      <article id={e.id}>
+        <p>{e.type}</p>
+        <h2>{e.type === 'Project' ? <a href={`${base}/projects/${e.id}/`}>{e.title}</a> : e.title}</h2>
+        <p>{e.description}</p>
+        <ul>{e.details?.map(d => <li>{d}</li>)}</ul>
+        {e.tags && <p>{e.tags.join(', ')}</p>}
+        {e.links?.map(l => <p><a href={l.href}>{l.label}</a></p>)}
+        {e.id === 'contact' && <p><a href={`${base}/resume.pdf`}>View my resume (PDF)</a></p>}
+      </article>
+    ))}
+  </section>
 </Base>
 <script>
-  import { entries } from '../data/portfolio';
+  import { entries, type Entry } from '../data/portfolio';
   import { createSearch } from '../lib/search';
+  import { defaultKeywords, suggest } from '../lib/suggest';
+
   const search = createSearch(entries);
+  const form = document.querySelector<HTMLFormElement>('#search')!;
   const input = document.querySelector<HTMLInputElement>('#q')!;
+  const suggestions = document.querySelector<HTMLDivElement>('#suggestions')!;
   const status = document.querySelector('#status')!;
-  function update() {
-    const found = search(input.value);
-    document.querySelectorAll('article').forEach(a => (a.hidden = true));
-    for (const e of found) {
-      const el = document.getElementById(e.id)!;
-      el.hidden = false;
-      el.parentElement!.insertBefore(el, document.querySelector('#resume'));
-    }
-    status.textContent = found.length ? `${found.length} results` : 'No results. Try Python, AI or Contact.';
+  const empty = document.querySelector('#empty')!;
+  const results = document.querySelector<HTMLElement>('#results')!;
+
+  function showSuggestions(words: string[]) {
+    suggestions.replaceChildren(...words.map(word => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = word;
+      button.addEventListener('click', () => {
+        input.value = word;
+        submit();
+      });
+      return button;
+    }));
   }
-  input.addEventListener('input', update);
-  document.querySelectorAll<HTMLButtonElement>('[data-k]').forEach(b =>
-    b.addEventListener('click', () => { input.value = b.dataset.k!; update(); }));
-  update();
+
+  function showResults(found: Entry[]) {
+    results.querySelectorAll('article').forEach(a => (a.hidden = true));
+    for (const e of found) {
+      const article = document.getElementById(e.id)!;
+      article.hidden = false;
+      results.append(article);
+    }
+    results.hidden = !found.length;
+  }
+
+  function submit() {
+    if (!input.value.trim()) return reset();
+    empty.textContent = '';
+    const found = search(input.value);
+    showResults(found);
+    if (found.length) {
+      status.textContent = found.length === 1 ? '1 result' : `${found.length} results`;
+    } else {
+      status.textContent = '';
+      empty.textContent = 'No results. Try one of these:';
+      const close = suggest(entries, input.value);
+      showSuggestions(close.length ? close : defaultKeywords);
+    }
+  }
+
+  // Typing only updates the suggestions.
+  function type() {
+    showResults([]);
+    status.textContent = '';
+    empty.textContent = '';
+    showSuggestions(suggest(entries, input.value));
+  }
+
+  function reset() {
+    input.value = '';
+    type();
+  }
+
+  input.addEventListener('input', type);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    submit();
+  });
+  document.querySelector('#clear')!.addEventListener('click', () => {
+    reset();
+    input.focus();
+  });
+  document.querySelector('#all')!.addEventListener('click', () => {
+    input.value = '';
+    empty.textContent = '';
+    showSuggestions(defaultKeywords);
+    showResults(entries);
+    status.textContent = `${entries.length} results`;
+  });
+  reset();
 </script>
