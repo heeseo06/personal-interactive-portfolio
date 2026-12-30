@@ -1,6 +1,6 @@
 export type Entry = {
   id: string;
-  type: 'Project' | 'Experience' | 'Education' | 'Skills' | 'Interests' | 'About' | 'Contact';
+  type: 'Project' | 'Experience' | 'Education' | 'Skills' | 'Interests' | 'Learning' | 'About' | 'Contact';
   title: string;
   description: string;
   details?: string[];
@@ -99,6 +99,12 @@ export const entries: Entry[] = [
     description: 'Areas of interest, not claimed expertise.',
     tags: ['Artificial intelligence', 'Software engineering', 'Autonomous systems', 'Intelligent simulation', 'Human-in-the-loop', 'Agentic AI'],
     aliases: ['AI'] },
+  { id: 'currently-learning', type: 'Learning', title: 'Currently Learning',
+    description: 'What I plan to study next.',
+    details: [
+      'Topic: AI agents (planned)',
+      'Goal: build my first AI agent after finishing this portfolio'],
+    aliases: ['learning', 'agent', 'agents', 'AI'] },
   { id: 'contact', type: 'Contact', title: 'Contact and Links',
     description: 'Open to internships, undergraduate research and collaborations.',
     links: [
