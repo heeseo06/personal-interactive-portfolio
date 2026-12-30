@@ -19,13 +19,13 @@ const { target } = Astro.props;
   .row { display: flex; gap: 0.4rem; }
   button { flex: 1; min-height: 3rem; }
   button[data-key='Backspace'], button[data-key='Enter'], button[data-key='Shift'] { flex: 2; }
-  button[aria-pressed='true'] { background: #5d9ac5; }
+  button[aria-pressed='true'], button:active, button.pressed { background: #5d9ac5; }
   /* Phones use their own keyboard until the compact version is built. */
   @media (max-width: 600px) { .keyboard { display: none; } }
 </style>
 
 <script>
-  import { typeKey } from '../lib/keyboard';
+  import { screenKey, typeKey } from '../lib/keyboard';
 
   document.querySelectorAll<HTMLElement>('.keyboard').forEach(keyboard => {
     const input = document.getElementById(keyboard.dataset.target!) as HTMLInputElement;
@@ -63,5 +63,38 @@ const { target } = Astro.props;
       input.dispatchEvent(new Event('input', { bubbles: true }));
       if (/^[a-z]$/.test(key)) setShift(false);
     });
+
+    // Physical keys that are held down, so each one releases the key it lit.
+    const held = new Map<string, Element>();
+
+    function releaseAll() {
+      held.forEach(button => button.classList.remove('pressed'));
+      held.clear();
+    }
+
+    document.addEventListener('keydown', event => {
+      // Typing elsewhere on the page goes to the search box. Space and Enter
+      // are left alone so they still work on buttons and links, and so are shortcuts.
+      const shortcut = event.ctrlKey || event.metaKey || event.altKey;
+      const inField = (event.target as HTMLElement).closest('input, textarea, select, [contenteditable]');
+      const typing = event.key === 'Backspace' || (event.key.length === 1 && event.key !== ' ');
+      if (!shortcut && !inField && typing) input.focus();
+
+      const name = screenKey(event.key);
+      const button = name && keyboard.querySelector(`[data-key="${name}"]`);
+      if (!button) return;
+      held.get(event.code)?.classList.remove('pressed');
+      button.classList.add('pressed');
+      held.set(event.code, button);
+    });
+
+    document.addEventListener('keyup', event => {
+      // Macs send no keyup for keys released while Command is held.
+      if (event.key === 'Meta') return releaseAll();
+      held.get(event.code)?.classList.remove('pressed');
+      held.delete(event.code);
+    });
+    // A key released outside the window sends no keyup.
+    window.addEventListener('blur', releaseAll);
   });
 </script>

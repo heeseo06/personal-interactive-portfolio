@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { typeKey } from '../src/lib/keyboard';
+import { screenKey, typeKey } from '../src/lib/keyboard';
 
 test('types at the cursor and over a selection', () => {
   expect(typeKey('c', 1, 1, '+')).toEqual({ value: 'c+', caret: 2 });
@@ -11,4 +11,12 @@ test('Backspace deletes one character or the selection', () => {
   expect(typeKey('abc', 2, 2, 'Backspace')).toEqual({ value: 'ac', caret: 1 });
   expect(typeKey('abc', 1, 3, 'Backspace')).toEqual({ value: 'a', caret: 1 });
   expect(typeKey('', 0, 0, 'Backspace')).toEqual({ value: '', caret: 0 });
+});
+
+test('matches physical keys to on-screen keys', () => {
+  expect(screenKey('P')).toBe('p');
+  expect(screenKey(' ')).toBe('Space');
+  expect(screenKey('#')).toBe('#');
+  expect(screenKey('Enter')).toBe('Enter');
+  expect(screenKey('Tab')).toBeUndefined();
 });
