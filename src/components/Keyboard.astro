@@ -1,0 +1,67 @@
+---
+import { rows } from '../lib/keyboard';
+// The id of the text box this keyboard types into. It must be inside a form.
+const { target } = Astro.props;
+---
+<div class="keyboard" role="group" aria-label="On-screen keyboard" data-target={target}>
+  {rows.map(row => (
+    <div class="row">
+      {row.map(key => (
+        <button type="button" data-key={key} aria-pressed={key === 'Shift' ? 'false' : undefined}>{key}</button>
+      ))}
+    </div>
+  ))}
+</div>
+
+<style>
+  /* Layout only. The visual design comes later. */
+  .keyboard { display: grid; gap: 0.4rem; max-width: 42rem; margin: 1rem 0; }
+  .row { display: flex; gap: 0.4rem; }
+  button { flex: 1; min-height: 3rem; }
+  button[data-key='Backspace'], button[data-key='Enter'], button[data-key='Shift'] { flex: 2; }
+  button[aria-pressed='true'] { background: #5d9ac5; }
+  /* Phones use their own keyboard until the compact version is built. */
+  @media (max-width: 600px) { .keyboard { display: none; } }
+</style>
+
+<script>
+  import { typeKey } from '../lib/keyboard';
+
+  document.querySelectorAll<HTMLElement>('.keyboard').forEach(keyboard => {
+    const input = document.getElementById(keyboard.dataset.target!) as HTMLInputElement;
+    const shiftKey = keyboard.querySelector<HTMLButtonElement>('[data-key="Shift"]')!;
+    let shift = false;
+
+    // Shift applies to the next letter only.
+    function setShift(on: boolean) {
+      shift = on;
+      shiftKey.setAttribute('aria-pressed', String(on));
+      keyboard.querySelectorAll<HTMLButtonElement>('button').forEach(b => {
+        const key = b.dataset.key!;
+        if (/^[a-z]$/.test(key)) b.textContent = on ? key.toUpperCase() : key;
+      });
+    }
+
+    // Keeps the cursor in the text box when a key is clicked with the mouse.
+    keyboard.addEventListener('mousedown', event => event.preventDefault());
+
+    keyboard.addEventListener('click', event => {
+      const button = (event.target as HTMLElement).closest('button');
+      if (!button) return;
+      const key = button.dataset.key!;
+      if (key === 'Shift') return setShift(!shift);
+      if (key === 'Enter') return input.form!.requestSubmit();
+
+      const typed = typeKey(
+        input.value,
+        input.selectionStart ?? input.value.length,
+        input.selectionEnd ?? input.value.length,
+        shift && /^[a-z]$/.test(key) ? key.toUpperCase() : key,
+      );
+      input.value = typed.value;
+      input.setSelectionRange(typed.caret, typed.caret);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      if (/^[a-z]$/.test(key)) setShift(false);
+    });
+  });
+</script>
