@@ -53,10 +53,31 @@ export const entries: Entry[] = [
     ],},
   { id: 'vr-development', type: 'Project', title: 'Virtual Reality Application Development',
     description: 'Saturday Academy ASE internship, Summer 2024, mentored by Dr. Ehsan Aryafar at Portland State University.',
-    details: ['Conducted independent research, wrote weekly progress reports and VR development documentation.'],
-    tags: ['Unity', 'C#'], aliases: ['VR'] },
-  { id: 'learning-assistant', type: 'Experience', title: 'Undergraduate Learning Assistant',
-    description: 'Oregon State University, Fall 2026',
+    details: ['Built a spacecraft cleanup VR game prototype in Unity through self-directed research and a YouTube tutorial.'],
+    tags: ['Unity', 'C#'], aliases: ['VR', 'virtual reality', 'spacecraft', 'game'],
+    caseStudy: [
+      { heading: 'Goal', paragraphs: [
+        "My goal was to create a VR application through self-directed research. I studied documentation and tutorials online, and a YouTube tutorial I chose to follow led to a spacecraft game.",
+      ] },
+      { heading: 'The game', paragraphs: [
+        "The player walks around a spacecraft, picks up trash and puts it in a trash bin. A laser gun can break trash to reveal a core, which has its own designated spot.",
+      ] },
+      { heading: 'My work', paragraphs: [
+        "I built the game in Unity and C# by following the tutorial, using existing assets for the visuals. I also wrote weekly progress reports and a VR development guide for future interns.",
+      ] },
+      { heading: 'Challenge', paragraphs: [
+        "The VR headset I was given didn't work with my computer, so I tested the game with Unity's built-in simulator.",
+      ] },
+      { heading: 'Results', paragraphs: [
+        "The prototype supports walking around, picking up multiple objects, throwing them away and breaking trash with the laser gun. It is unfinished: there is no end condition, and the trash bin has no capacity limit.",
+      ] },
+      { heading: 'Lessons learned', paragraphs: [
+        "TODO: what I learned or would do differently.",
+      ] },
+    ], links: [{ label: 'Watch project video', href: 'https://youtu.be/h1DNtanzxpA?t=6283' }]
+  },
+  { id: 'learning-assistant', type: 'Experience', title: 'Virtual Reality Application Development Intern',
+    description: 'Saturday Academy ASE (Apprenticeships in STEAM Exploration, formerly Apprenticeships in Science & Engineering) at Portland State University, June to August 2024',
     details: ['Mentored approximately 50 students in ENGR 110H and led two studio sessions.',
       'Collaborated with instructors and TAs, gave feedback and supported term project teams.'],
     aliases: ['work', 'leadership', 'mentoring', 'employment'] },

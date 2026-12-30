@@ -18,5 +18,6 @@ const { e } = Astro.props as { e: Entry };
       {s.paragraphs.map(p => <p>{p}</p>)}
     </section>
   ))}
+  {e.links?.map(l => <p><a href={l.href}>{l.label}</a></p>)}
   <p>TODO: screenshots, repository link</p>
 </Base>
