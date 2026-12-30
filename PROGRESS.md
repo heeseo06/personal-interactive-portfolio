@@ -1,6 +1,6 @@
 # Progress log
 
-## 2026-12-29 Session 1
+## 2026-12-29 Session 1: Basic Starting Setup
 - Done:
     - Set up Node.js and Git in VS Code (new PC setup).
     - Pushed the starter project to GitHub:
