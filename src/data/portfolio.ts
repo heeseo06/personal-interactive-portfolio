@@ -13,7 +13,12 @@ export type Entry = {
 export const entries: Entry[] = [
   { id: 'about', type: 'About', title: 'Heeseo Kim',
     description: 'Computer Science Student | AI & Software Engineering',
-    details: ['TODO: personal introduction'], aliases: ['introduction', 'bio'] },
+    details: [
+    "Hi! I'm Heeseo Kim, a second-year Honors Computer Science student at Oregon State University, specializing in Artificial Intelligence through the Applied Computer Science option.",
+    "I'm particularly interested in artificial intelligence, software engineering, and simulation. I enjoy exploring how computational systems can solve complex, real-world problems and turning abstract ideas into meaningful, functional software.",
+    "My experiences range from virtual reality development to autonomous drone simulation and undergraduate teaching. Through these experiences, I've developed an appreciation for collaborative engineering, continuous learning, and thoughtful problem-solving.",
+    "Born and raised in South Korea before moving to the United States in 2021, I bring a multicultural perspective to my academic and professional experiences.",
+    "I'm currently looking for Summer 2027 internships and research opportunities where I can deepen my understanding of intelligent systems and develop software that makes a meaningful impact."], aliases: ['introduction', 'bio'] },
   { id: 'drone-search', type: 'Project', title: 'Human-Guided Autonomous Drone Search System',
     description: '3D search-and-rescue drone simulator built in a seven-person Scrum team (Software Engineering I, Fall 2026).',
     details: [
