@@ -19,7 +19,7 @@ export const entries: Entry[] = [
     "I'm particularly interested in artificial intelligence, software engineering, and simulation. I enjoy exploring how computational systems can solve complex, real-world problems and turning abstract ideas into meaningful, functional software.",
     "My experiences range from virtual reality development to autonomous drone simulation and undergraduate teaching. Through these experiences, I've developed an appreciation for collaborative engineering, continuous learning, and thoughtful problem-solving.",
     "Born and raised in South Korea before moving to the United States in 2021, I bring a multicultural perspective to my academic and professional experiences.",
-    "I'm currently looking for Summer 2027 internships and research opportunities where I can deepen my understanding of intelligent systems and develop software that makes a meaningful impact."], aliases: ['introduction', 'bio'] },
+    "I'm currently looking for Summer 2027 internships and research opportunities where I can deepen my understanding of intelligent systems and develop software that makes a meaningful impact."], aliases: ['introduction', 'bio', 'personal information'] },
   { id: 'drone-search', type: 'Project', title: 'Human-Guided Autonomous Drone Search System',
     description: '3D search-and-rescue drone simulator built in a seven-person Scrum team (Software Engineering I, Fall 2026).',
     details: [
@@ -92,7 +92,7 @@ export const entries: Entry[] = [
   details: [
     'Completed coursework: Data Structures, Software Engineering I, Discrete Mathematics, Computer Architecture and Assembly Language, Web Development, Introduction to Statistics for Engineers',
     'Upcoming (Winter 2027): Analysis of Algorithms, Software Engineering II, Introduction to Systems Programming, Introduction to Databases'],
-  aliases: ['university', 'degree', 'GPA', 'coursework', 'AI', 'artificial intelligence'] },
+  aliases: ['university', 'degree', 'GPA', 'coursework', 'relevant coursework', 'AI', 'artificial intelligence'] },
   { id: 'skills', type: 'Skills', title: 'Technical Skills', description: 'Languages, web and tools',
     details: ['Web: HTML, CSS, Node.js, Express.js, Handlebars', 'AI-assisted development and large language model tools'],
     tags: ['Python', 'JavaScript', 'TypeScript', 'C++', 'C#', 'R', 'HTML', 'CSS', 'Node.js', 'Express.js', 'Handlebars', 'Git', 'GitHub', 'Unity', 'PyBullet', 'Tkinter'] },

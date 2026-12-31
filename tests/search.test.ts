@@ -23,3 +23,8 @@ test('lists projects first for "project" and "projects"', () => {
     expect(ids(q).slice(0, 2)).toEqual(['drone-search', 'vr-development']);
   }
 });
+
+test('finds coursework and personal information', () => {
+  expect(ids('relevant coursework')).toEqual(['education']);
+  expect(ids('personal information')[0]).toBe('about');
+});
