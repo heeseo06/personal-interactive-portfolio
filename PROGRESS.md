@@ -27,3 +27,20 @@
     - Confirm final resume edits.
     - Decide on a compact keyboard for phones.
 - Next: build the suggestion and results flow, then the virtual keyboard.
+
+## 2026-12-30 Session 1: Keyboard and search
+- Done:
+    - Fixed the "py", "Resume" and "project" searches, with tests.
+    - Built keyword suggestions, submit-to-search, Clear, Browse all, ?q= addresses and a permanent resume link.
+    - Built a 75% flat keyboard and a 3D keyboard whose keys sink and light up with the physical keyboard.
+- Design change:
+    - Keyboard now inspired by the Kiiboom Jade 75 (Clear), without its branding.
+    - Translucent white keys that light #5d9ac5 only when pressed.
+- During the overall website design:
+    - [ ] Adjust the keyboard lighting and default colors (they currently feel a bit boring).
+- Still to do:
+    - [x] Check accessibility and loading speed of the 3D keyboard.
+- Lower priority:
+    - [ ] Click the 3D keys.
+    - [ ] Camera angle controls.
+    - [ ] Compact keyboard for phones, after the computer site is complete.
