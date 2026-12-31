@@ -47,14 +47,13 @@ function legend(label: string, width: number) {
 
 export function renderKeyboard(container: HTMLElement) {
   // Throws if the browser cannot draw 3D graphics.
-  const renderer = new T.WebGLRenderer({ antialias: true });
+  const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
   renderer.shadowMap.enabled = true;
   renderer.toneMapping = T.NeutralToneMapping;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   container.append(renderer.domElement);
 
   const scene = new T.Scene();
-  scene.background = new T.Color('#8b99a8');
   scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.55;
   const sun = new T.DirectionalLight('#ffffff', 1.3);
@@ -126,14 +125,14 @@ export function renderKeyboard(container: HTMLElement) {
   scene.add(floor);
 
   // Straight in front and above, like a keyboard on a desk.
-  const camera = new T.PerspectiveCamera(30, 2, 0.1, 100);
+  const camera = new T.PerspectiveCamera(21.5, 2.75, 0.1, 100);
   camera.position.set(0, 15.5, 12);
   camera.lookAt(0, -0.4, 0.35);
 
   const draw = () => {
     const width = container.clientWidth;
     if (!width) return;
-    renderer.setSize(width, width / 2, false);
+    renderer.setSize(width, width / 2.75, false);
     renderer.render(scene, camera);
   };
   new ResizeObserver(draw).observe(container);
