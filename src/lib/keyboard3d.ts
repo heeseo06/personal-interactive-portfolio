@@ -64,16 +64,14 @@ export function renderKeyboard(container: HTMLElement) {
   Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 8, bottom: -8 });
   scene.add(sun);
 
-  const clear = material({ color: '#e4f5ff', transparent: true, opacity: 0.34, roughness: 0.04, clearcoat: 1, depthWrite: false });
-  const metal = material({ color: '#b9c9d6', metalness: 0.85, roughness: 0.28 });
-  const plate = material({ color: '#c3cdd6', metalness: 0.3, roughness: 0.45 });
-  const cap = material({ color: '#eef2f5', roughness: 0.38, transmission: 0.62, thickness: 0.35, ior: 1.3, emissive: '#ffffff', emissiveIntensity: 0.04 });
-  const stem = material({ color: '#f4f7f9', roughness: 0.3 });
-  const housing = material({ color: '#dfe8ee', transparent: true, opacity: 0.6, roughness: 0.15 });
+  // The case matches the keycaps. The plate under the keys carries the pale blue light.
+  const shell = material({ color: '#d8eaff', roughness: 0.25, clearcoat: 1 });
+  const plate = material({ color: '#d5eaff', roughness: 0.4, emissive: '#8ecbff', emissiveIntensity: 0.55 });
+  // The emissive values are the light that is always on.
+  const cap = material({ color: '#d8eaff', roughness: 0.25, clearcoat: 1, transmission: 0.12, thickness: 0.35, ior: 1.3, emissive: '#a9d6ff', emissiveIntensity: 0.2 });
 
   scene.add(
-    box(17.2, 1.45, 7.3, 0.55, clear, 0, -0.35, 0),
-    box(17.25, 0.3, 7.35, 0.14, metal, 0, -1.1, 0),
+    box(17.2, 1.3, 7.3, 0.5, shell, 0, -0.57, 0),
     box(16.3, 0.15, 6.4, 0.05, plate, 0, 0.05, 0),
   );
 
@@ -99,7 +97,7 @@ export function renderKeyboard(container: HTMLElement) {
     }
     keycap.geometry.computeVertexNormals();
     keycap.castShadow = true;
-    scene.add(keycap, box(Math.min(width, 0.66), 0.22, 0.66, 0.04, housing, x, 0.22, z), box(0.24, 0.16, 0.24, 0.03, stem, x, 0.3, z));
+    scene.add(keycap);
     const text = key.label ? legend(key.label, width - 0.14) : undefined;
     if (text) {
       text.position.set(x, 0.866, z);
@@ -146,7 +144,7 @@ export function renderKeyboard(container: HTMLElement) {
     if (text) text.position.y = 0.866 - 0.17 * level;
     skin.color.lerpColors(unlit.color, lit.color, level);
     skin.emissive.lerpColors(unlit.glow, lit.glow, level);
-    skin.emissiveIntensity = 0.04 + 1.31 * level;
+    skin.emissiveIntensity = cap.emissiveIntensity + (1.35 - cap.emissiveIntensity) * level;
     halo.material.opacity = level;
     halo.visible = level > 0;
   }
