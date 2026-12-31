@@ -6,7 +6,7 @@ const { fallback } = Astro.props;
 <button type="button" class="keyboard-toggle" aria-controls={fallback} aria-expanded="false" hidden>Show clickable keyboard</button>
 
 <style is:global>
-  .keyboard3d { max-width: 60rem; margin: 1.5rem 0 0.5rem; border-radius: 14px; overflow: hidden; }
+  .keyboard3d { aspect-ratio: 2; background: #8b99a8; max-width: 60rem; margin: 1.5rem 0 0.5rem; border-radius: 14px; overflow: hidden; }
   .keyboard3d canvas { display: block; width: 100%; aspect-ratio: 2; }
 </style>
 
@@ -41,18 +41,20 @@ const { fallback } = Astro.props;
     window.addEventListener('blur', releaseAll);
   }
 
-  // The flat keyboard stays if the 3D one cannot be loaded.
+  // Hold the 3D keyboard's space while it loads, so the flat one does not flash first.
+  // The flat keyboard comes back if the 3D one cannot be loaded.
   async function show3D() {
-    const { renderKeyboard } = await import('../lib/keyboard3d');
     view.hidden = false;
+    flat.hidden = true;
     try {
+      const { renderKeyboard } = await import('../lib/keyboard3d');
       followTyping(renderKeyboard(view));
+      toggle.hidden = false;
     } catch (error) {
       view.hidden = true;
+      flat.hidden = false;
       throw error;
     }
-    flat.hidden = true;
-    toggle.hidden = false;
   }
 
   if (!phone) show3D().catch(error => console.warn('3D keyboard unavailable', error));
