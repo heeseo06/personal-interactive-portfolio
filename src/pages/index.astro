@@ -39,7 +39,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   {entries.map(e => (
     <template id={`entry-${e.id}`}>
       <article>
-        <p>{e.type}</p>
         <h2>{e.type === 'Project' ? <a href={`${base}/projects/${e.id}/`}>{e.title}</a> : e.title}</h2>
         <p>{e.description}</p>
         <ul>{e.details?.map(d => <li>{d}</li>)}</ul>
@@ -239,5 +238,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   main > .keyboard3d { max-width: 72rem; }
   main > .keyboard-toggle { width: auto; }
   article { margin: 0.5rem 0; padding: 1rem 1.25rem; background: white; border: 1px solid var(--line); border-radius: 1rem; }
+  article h2 { margin-top: 0; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 </style>
