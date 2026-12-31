@@ -1,0 +1,40 @@
+---
+// The id of the element holding the clickable keyboard.
+const { fallback } = Astro.props;
+---
+<div class="keyboard3d" aria-hidden="true" data-fallback={fallback} hidden></div>
+<button type="button" class="keyboard-toggle" aria-controls={fallback} aria-expanded="false" hidden>Show clickable keyboard</button>
+
+<style is:global>
+  .keyboard3d { max-width: 60rem; margin: 1.5rem 0 0.5rem; border-radius: 14px; overflow: hidden; }
+  .keyboard3d canvas { display: block; width: 100%; aspect-ratio: 2; }
+</style>
+
+<script>
+  const view = document.querySelector<HTMLElement>('.keyboard3d')!;
+  const toggle = document.querySelector<HTMLButtonElement>('.keyboard-toggle')!;
+  const flat = document.getElementById(view.dataset.fallback!)!;
+  const phone = window.matchMedia('(max-width: 700px) and (pointer: coarse)').matches;
+
+  // The flat keyboard stays if the 3D one cannot be loaded.
+  async function show3D() {
+    const { renderKeyboard } = await import('../lib/keyboard3d');
+    view.hidden = false;
+    try {
+      renderKeyboard(view);
+    } catch (error) {
+      view.hidden = true;
+      throw error;
+    }
+    flat.hidden = true;
+    toggle.hidden = false;
+  }
+
+  if (!phone) show3D().catch(error => console.warn('3D keyboard unavailable', error));
+
+  toggle.addEventListener('click', () => {
+    flat.hidden = !flat.hidden;
+    toggle.setAttribute('aria-expanded', String(!flat.hidden));
+    toggle.textContent = flat.hidden ? 'Show clickable keyboard' : 'Hide clickable keyboard';
+  });
+</script>
