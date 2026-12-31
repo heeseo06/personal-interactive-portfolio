@@ -16,12 +16,37 @@ const { fallback } = Astro.props;
   const flat = document.getElementById(view.dataset.fallback!)!;
   const phone = window.matchMedia('(max-width: 700px) and (pointer: coarse)').matches;
 
+  // Moves the 3D keys along with the physical keyboard.
+  function followTyping(setPressed: (code: string, down: boolean) => void) {
+    const held = new Set<string>();
+    const press = (code: string) => {
+      held.add(code);
+      setPressed(code, true);
+    };
+    const release = (code: string) => {
+      held.delete(code);
+      setPressed(code, false);
+    };
+    const releaseAll = () => [...held].forEach(release);
+
+    document.addEventListener('keydown', event => press(event.code));
+    document.addEventListener('keyup', event => {
+      // Macs send no keyup for keys released while Command is held.
+      if (event.code.startsWith('Meta')) return releaseAll();
+      // Windows sends only a keyup for Print Screen.
+      if (event.code === 'PrintScreen') press(event.code);
+      release(event.code);
+    });
+    // A key released outside the window sends no keyup.
+    window.addEventListener('blur', releaseAll);
+  }
+
   // The flat keyboard stays if the 3D one cannot be loaded.
   async function show3D() {
     const { renderKeyboard } = await import('../lib/keyboard3d');
     view.hidden = false;
     try {
-      renderKeyboard(view);
+      followTyping(renderKeyboard(view));
     } catch (error) {
       view.hidden = true;
       throw error;
