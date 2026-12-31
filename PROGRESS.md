@@ -37,7 +37,7 @@
     - Keyboard now inspired by the Kiiboom Jade 75 (Clear), without its branding.
     - Translucent white keys that light #5d9ac5 only when pressed.
 - During the overall website design:
-    - [ ] Adjust the keyboard lighting and default colors (they currently feel a bit boring).
+    - [x] Adjust the keyboard lighting and default colors (they currently feel a bit boring).
 - Still to do:
     - [x] Check accessibility and loading speed of the 3D keyboard.
 - Lower priority:
