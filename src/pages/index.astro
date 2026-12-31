@@ -15,26 +15,30 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <p>I’m a computer science student focused on AI and software engineering.</p>
   </div>
 
+  <div id="log" role="log" aria-live="off" aria-label="Conversation" tabindex="0" hidden></div>
+
   <form id="search" role="search">
     <div class="composer">
       <label for="q" class="visually-hidden">Search my portfolio</label>
       <input id="q" type="search" autocomplete="off" placeholder="Type a keyword, like Python" />
       <button type="submit" aria-label="Search">↑</button>
     </div>
+  </form>
+  <div class="toolbar">
     <div class="actions">
       <button type="button" id="clear">Clear</button>
       <button type="button" id="all">Browse all</button>
     </div>
-  </form>
-  <p id="empty" role="status"></p>
-  <div id="suggestions" aria-label="Suggested keywords"></div>
+    <div id="suggestions" aria-label="Suggested keywords"></div>
+  </div>
   <Keyboard3D fallback="flat-keyboard" />
   <div id="flat-keyboard"><Keyboard target="q" /></div>
-  <p id="status" role="status"></p>
+  <p id="status" class="visually-hidden" role="status"></p>
 
-  <section id="results" aria-label="Results" hidden>
-    {entries.map(e => (
-      <article id={e.id}>
+  <!-- Copied into the conversation when a search matches. -->
+  {entries.map(e => (
+    <template id={`entry-${e.id}`}>
+      <article>
         <p>{e.type}</p>
         <h2>{e.type === 'Project' ? <a href={`${base}/projects/${e.id}/`}>{e.title}</a> : e.title}</h2>
         <p>{e.description}</p>
@@ -43,11 +47,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         {e.links?.map(l => <p><a href={l.href}>{l.label}</a></p>)}
         {e.id === 'contact' && <p><a href={`${base}/resume.pdf`}>View my resume (PDF)</a></p>}
       </article>
-    ))}
-  </section>
+    </template>
+  ))}
 </Base>
 <script>
-  import { entries, type Entry } from '../data/portfolio';
+  import { entries } from '../data/portfolio';
   import { createSearch } from '../lib/search';
   import { defaultKeywords, suggest } from '../lib/suggest';
 
@@ -56,123 +60,141 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const input = document.querySelector<HTMLInputElement>('#q')!;
   const suggestions = document.querySelector<HTMLDivElement>('#suggestions')!;
   const status = document.querySelector('#status')!;
-  const empty = document.querySelector('#empty')!;
-  const results = document.querySelector<HTMLElement>('#results')!;
+  const log = document.querySelector<HTMLElement>('#log')!;
+  const main = document.querySelector('main')!;
 
-  function showSuggestions(words: string[]) {
-    suggestions.replaceChildren(...words.map(word => {
+  // One item per message: the searched words, or null for "Browse all".
+  type Query = string | null;
+  let history: Query[] = [];
+
+  function keywordButtons(words: string[]) {
+    return words.map(word => {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = word;
-      button.addEventListener('click', () => {
-        input.value = word;
-        submit();
-      });
+      button.addEventListener('click', () => send(word));
       return button;
-    }));
+    });
   }
 
-  function showResults(found: Entry[]) {
-    results.querySelectorAll('article').forEach(a => (a.hidden = true));
-    for (const e of found) {
-      const article = document.getElementById(e.id)!;
-      article.hidden = false;
-      results.append(article);
-    }
-    results.hidden = !found.length;
+  function showSuggestions(words: string[]) {
+    suggestions.replaceChildren(...keywordButtons(words));
   }
 
-  // Remembers the search in the address, and for the project pages' back link.
-  function remember() {
-    try {
-      sessionStorage.setItem('lastSearch', location.search);
-    } catch {
-      // Storage is blocked. The browser's Back button still works.
-    }
+  function element(tag: string, className: string, text = '') {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.textContent = text;
+    return node;
   }
 
-  function setAddress(query: string) {
-    if (location.search !== query) history.pushState(null, '', location.pathname + query);
-    remember();
-  }
-
-  function showSearch() {
-    empty.textContent = '';
-    const found = search(input.value);
-    showResults(found);
+  // Adds a search and its reply to the conversation.
+  function addExchange(query: Query) {
+    const found = query === null ? entries : search(query);
+    const question = element('p', 'question', query ?? 'Browse all');
+    const reply = element('div', 'reply');
     if (found.length) {
+      for (const e of found) {
+        const template = document.querySelector<HTMLTemplateElement>(`#entry-${e.id}`)!;
+        reply.append(template.content.cloneNode(true));
+      }
       status.textContent = found.length === 1 ? '1 result' : `${found.length} results`;
     } else {
-      status.textContent = '';
-      empty.textContent = 'No results. Try one of these:';
-      const close = suggest(entries, input.value);
-      showSuggestions(close.length ? close : defaultKeywords);
+      reply.append(element('p', '', 'No results. Try a suggested keyword below.'));
+      status.textContent = 'No results';
+    }
+    log.append(question, reply);
+    log.hidden = false;
+    main.classList.add('chatting');
+    return question;
+  }
+
+  // Shows the newest search at the top, so its reply reads downward.
+  function scrollToQuestion(question: HTMLElement) {
+    log.scrollIntoView({ block: 'nearest' });
+    log.scrollTop = question.offsetTop;
+  }
+
+  // Keeps the conversation for this tab, so it is still there after visiting a project page.
+  function save() {
+    try {
+      sessionStorage.setItem('chat', JSON.stringify(history));
+      sessionStorage.setItem('lastSearch', location.search);
+    } catch {
+      // Storage is blocked. The conversation lasts until the page is left.
     }
   }
 
-  function submit() {
-    const query = input.value.trim();
-    if (!query) {
-      reset();
-      setAddress('');
-      return;
+  function saved(): Query[] {
+    try {
+      return JSON.parse(sessionStorage.getItem('chat') ?? '[]');
+    } catch {
+      return [];
     }
-    setAddress(`?${new URLSearchParams({ q: query })}`);
-    showSearch();
+  }
+
+  // The address holds the newest search, so it can be shared.
+  function setAddress(search: string) {
+    window.history.replaceState(null, '', location.pathname + search);
+  }
+
+  // Close spellings of a search that found nothing, or the usual keywords.
+  function nextKeywords(query: Query | undefined) {
+    const close = query && !search(query).length ? suggest(entries, query) : [];
+    return close.length ? close : defaultKeywords;
+  }
+
+  function send(query: Query) {
+    history.push(query);
+    setAddress(query === null ? '?all' : `?${new URLSearchParams({ q: query })}`);
+    save();
+    input.value = '';
+    showSuggestions(nextKeywords(query));
+    scrollToQuestion(addExchange(query));
   }
 
   // Typing only updates the suggestions.
   function type() {
-    showResults([]);
     status.textContent = '';
-    empty.textContent = '';
     showSuggestions(suggest(entries, input.value));
   }
 
-  function reset() {
+  function clear() {
+    history = [];
+    log.replaceChildren();
+    log.hidden = true;
+    main.classList.remove('chatting');
     input.value = '';
     type();
+    setAddress('');
+    save();
   }
 
-  function browseAll() {
-    input.value = '';
-    empty.textContent = '';
-    showSuggestions(defaultKeywords);
-    showResults(entries);
-    status.textContent = `${entries.length} results`;
-  }
-
-  // Shows whatever the address asks for.
+  // Brings back this tab's conversation, then adds a search from a shared address.
   function restore() {
+    history = saved();
     const params = new URLSearchParams(location.search);
-    const query = params.get('q');
-    if (query) {
-      input.value = query;
-      showSuggestions(suggest(entries, query));
-      showSearch();
-    } else if (params.has('all')) {
-      browseAll();
-    } else {
-      reset();
-    }
-    remember();
+    const query: Query | undefined = params.get('q') || (params.has('all') ? null : undefined);
+    if (query !== undefined && history.at(-1) !== query) history.push(query);
+    const questions = history.map(addExchange);
+    status.textContent = '';
+    showSuggestions(nextKeywords(history.at(-1)));
+    const last = questions.at(-1);
+    if (last) scrollToQuestion(last);
+    save();
   }
 
   input.addEventListener('input', type);
   form.addEventListener('submit', event => {
     event.preventDefault();
-    submit();
+    const query = input.value.trim();
+    if (query) send(query);
   });
   document.querySelector('#clear')!.addEventListener('click', () => {
-    reset();
-    setAddress('');
+    clear();
     input.focus();
   });
-  document.querySelector('#all')!.addEventListener('click', () => {
-    setAddress('?all');
-    browseAll();
-  });
-  window.addEventListener('popstate', restore);
+  document.querySelector('#all')!.addEventListener('click', () => send(null));
   restore();
 </script>
 
@@ -185,19 +207,33 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   header { display: flex; justify-content: space-between; align-items: center; max-width: none; }
   .greeting { text-align: center; margin-top: 2rem; }
   .greeting h1 { font-size: clamp(1.6rem, 4vw, 2.5rem); margin: 0 0 0.5rem; }
-  main:has(#results:not([hidden])) .greeting { display: none; }
+
+  /* Conversation: history scrolls above the search box. */
+  main.chatting { box-sizing: border-box; height: 100dvh; padding-block: 0.5rem; }
+  main.chatting > * { flex-shrink: 0; }
+  main.chatting .greeting { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  main.chatting > #log { flex: 1 1 0; min-height: 12rem; }
+  main.chatting > .keyboard3d { max-width: min(72rem, 85vh); }
+  #log { position: relative; overflow-y: auto; margin: 0.75rem 0; padding: 0 0.25rem; }
+  .question { width: fit-content; max-width: 80%; margin: 1rem 0 0.75rem auto; padding: 0.65rem 1.1rem; background: var(--ink); color: white; border-radius: 1.25rem; overflow-wrap: anywhere; }
+  .question:first-child { margin-top: 0; }
+  /* Compact controls leave more height for the messages and the keyboard. */
+  main.chatting .toolbar { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin-top: 0.5rem; }
+  main.chatting :is(.actions, #suggestions) { margin: 0; gap: 0.4rem; }
+  main.chatting :is(header .pill, .toolbar button, .keyboard-toggle) { min-height: 2.25rem; padding: 0 0.8rem; font-size: 0.9rem; }
+  main.chatting #log { margin: 0.5rem 0; }
+  main.chatting > .keyboard3d { margin: 0; }
 
   button, .pill { min-height: 2.75rem; padding: 0 1.25rem; border: 1px solid var(--line); border-radius: 2rem; background: white; color: var(--ink); font: inherit; cursor: pointer; }
   .pill { display: inline-flex; align-items: center; text-decoration: none; font-weight: 600; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-  .composer { display: flex; gap: 0.5rem; padding: 0.5rem 0.5rem 0.5rem 1.5rem; background: white; border: 1px solid var(--line); border-radius: 2rem; box-shadow: 0 8px 28px rgb(55 105 140 / 0.16); }
+  .composer { display: flex; gap: 0.5rem; padding: 0.3rem 0.3rem 0.3rem 1.25rem; background: white; border: 1px solid var(--line); border-radius: 2rem; box-shadow: 0 8px 28px rgb(55 105 140 / 0.16); }
   .composer:focus-within { border-color: var(--accent); }
-  .composer input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 1.05rem; background: transparent; color: inherit; }
-  .composer button { width: 2.75rem; padding: 0; background: var(--ink); color: white; font-size: 1.25rem; }
+  .composer input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 1rem; background: transparent; color: inherit; }
+  .composer button { width: 2.25rem; min-height: 2.25rem; padding: 0; background: var(--ink); color: white; font-size: 1.1rem; }
   .actions, #suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 0.75rem; }
   .actions button { border: 0; background: transparent; text-decoration: underline; }
-  #empty, #status { text-align: center; }
 
   /* The keyboard is wider than the text column. */
   main > .keyboard3d { max-width: 72rem; }
