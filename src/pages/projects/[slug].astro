@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Details from '../../components/Details.astro';
 import { entries, type Entry } from '../../data/portfolio';
 export function getStaticPaths() {
   return entries.filter(e => e.type === 'Project').map(e => ({ params: { slug: e.id }, props: { e } }));
@@ -8,18 +9,20 @@ const { e } = Astro.props as { e: Entry };
 ---
 <Base title={e.title}>
   <p><a id="back" href={import.meta.env.BASE_URL}>Back to search</a></p>
-  <h1>{e.title}</h1>
-  <p>{e.description}</p>
-  <ul>{e.details?.map(d => <li>{d}</li>)}</ul>
-  <p>{e.tags?.join(', ')}</p>
-    {e.caseStudy?.map(s => (
-    <section>
+  <article>
+    <h1>{e.title}</h1>
+    <p>{e.description}</p>
+    <Details items={e.details} />
+    {e.tags && <ul class="tags">{e.tags.map(t => <li>{t}</li>)}</ul>}
+    {e.links?.map(l => <p><a href={l.href}>{l.label}</a></p>)}
+  </article>
+  {e.caseStudy?.map(s => (
+    <article>
       <h2>{s.heading}</h2>
       {s.paragraphs.map(p => <p>{p}</p>)}
-    </section>
+    </article>
   ))}
-  {e.links?.map(l => <p><a href={l.href}>{l.label}</a></p>)}
-    <p>TODO: screenshots</p>
+  <p>TODO: screenshots</p>
 </Base>
 
 <script>
@@ -31,3 +34,7 @@ const { e } = Astro.props as { e: Entry };
     // Storage is blocked, so the link goes to the start screen.
   }
 </script>
+
+<style is:global>
+  main { max-width: 44rem; margin: 0 auto; padding: 1rem 1.5rem 3rem; }
+</style>

@@ -1,0 +1,6 @@
+---
+// A list of details. A short label before a colon, such as "My work:", is bold.
+const { items = [] } = Astro.props;
+const parts = (items as string[]).map(item => item.match(/^([^:.]{1,40}:)(.*)$/)?.slice(1) ?? ['', item]);
+---
+{parts.length > 0 && <ul>{parts.map(([label, text]) => <li>{label && <strong>{label}</strong>}{text}</li>)}</ul>}
