@@ -75,7 +75,7 @@ export const entries: Entry[] = [
     'Upcoming (Winter 2027): Analysis of Algorithms, Software Engineering II, Introduction to Systems Programming, Introduction to Databases'],
   aliases: ['university', 'degree', 'GPA', 'coursework', 'relevant coursework', 'AI', 'artificial intelligence'] },
   { id: 'skills', type: 'Skills', title: 'Technical Skills', description: 'Languages, web and tools',
-    details: ['Web: HTML, CSS, Node.js, Express.js, Handlebars', 'AI-assisted development and large language model tools'],
+    details: ['Web: HTML, CSS, Node.js, Express.js, Handlebars', 'Testing: Python unittest', 'AI-assisted development and large language model tools'],
     tags: ['Python', 'JavaScript', 'TypeScript', 'C++', 'C#', 'R', 'HTML', 'CSS', 'Node.js', 'Express.js', 'Handlebars', 'Git', 'GitHub', 'Unity', 'PyBullet', 'Tkinter'] },
   { id: 'interests', type: 'Interests', title: 'Research and Professional Interests',
     description: 'Areas of interest, not claimed expertise.',
