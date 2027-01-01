@@ -20,6 +20,10 @@ const { e } = Astro.props as { e: Entry };
     <iframe class="video" src={`https://www.youtube-nocookie.com/embed/${e.video}`} title={`${e.title} demo video`}
       allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
   )}
+  {e.videoFile && (
+    <video class="video" src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/${e.videoFile}`} aria-label={`${e.title} demo video`}
+      controls playsinline preload="metadata"></video>
+  )}
   {e.caseStudy?.map(s => (
     <article>
       <h2>{s.heading}</h2>

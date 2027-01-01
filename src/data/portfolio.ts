@@ -9,6 +9,7 @@ export type Entry = {
   caseStudy?: { heading: string; paragraphs: string[] }[];
   links?: { label: string; href: string }[];
   video?: string; // YouTube video id, shown on the project page
+  videoFile?: string; // video file in public/, shown on the project page
 };
 
 // Add an entry here and it appears on the site and in search.
@@ -21,7 +22,7 @@ export const entries: Entry[] = [
     "My experiences range from virtual reality development to autonomous drone simulation and undergraduate teaching. Through these experiences, I've developed an appreciation for collaborative engineering, continuous learning, and thoughtful problem-solving.",
     "Born and raised in South Korea before moving to the United States in 2021, I bring a multicultural perspective to my academic and professional experiences.",
     "I'm currently looking for Summer 2027 internships and research opportunities where I can deepen my understanding of intelligent systems and develop software that makes a meaningful impact."], aliases: ['introduction', 'bio', 'personal information'] },
-  { id: 'drone-search', type: 'Project', title: 'Human-Guided Autonomous Drone Search System',
+  { id: 'drone-search', videoFile: 'drone-demo.mp4', type: 'Project', title: 'Human-Guided Autonomous Drone Search System',
     description: '3D search-and-rescue drone simulator built in a seven-person Scrum team (Software Engineering I, Fall 2026).',
     details: [
       'Supports autonomous search, probability-based planning, replanning and operator guidance.',
