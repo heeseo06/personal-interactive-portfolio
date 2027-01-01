@@ -8,6 +8,7 @@ export type Entry = {
   aliases?: string[];
   caseStudy?: { heading: string; paragraphs: string[] }[];
   links?: { label: string; href: string }[];
+  video?: string; // YouTube video id, shown on the project page
 };
 
 // Add an entry here and it appears on the site and in search.
@@ -44,6 +45,7 @@ export const entries: Entry[] = [
     description: 'Saturday Academy ASE internship, Summer 2024, mentored by Dr. Ehsan Aryafar at Portland State University.',
     details: ['Built a spacecraft cleanup VR game prototype in Unity through self-directed research and a YouTube tutorial.'],
     tags: ['Unity', 'C#'], aliases: ['VR', 'virtual reality', 'spacecraft', 'game'],
+    video: 'y8gbi_kTfGU',
     caseStudy: [
       { heading: 'The game', paragraphs: [
         "The player picks up trash around a spacecraft and bins it. A laser gun breaks trash to reveal a core, which has its own spot.",

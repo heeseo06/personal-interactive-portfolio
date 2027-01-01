@@ -16,6 +16,10 @@ const { e } = Astro.props as { e: Entry };
     {e.tags && <ul class="tags">{e.tags.map(t => <li>{t}</li>)}</ul>}
     {e.links?.map(l => <p><a href={l.href}>{l.label}</a></p>)}
   </article>
+  {e.video && (
+    <iframe class="video" src={`https://www.youtube-nocookie.com/embed/${e.video}`} title={`${e.title} demo video`}
+      allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  )}
   {e.caseStudy?.map(s => (
     <article>
       <h2>{s.heading}</h2>
@@ -37,4 +41,5 @@ const { e } = Astro.props as { e: Entry };
 
 <style is:global>
   main { max-width: 44rem; margin: 0 auto; padding: 1rem 1.5rem 3rem; }
+  .video { display: block; width: 100%; aspect-ratio: 16 / 9; margin: 0.5rem 0; border: 0; border-radius: 1rem; }
 </style>
